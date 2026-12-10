@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>GásControl | Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- AVISO DE PROBLEMA COM O SERVIDOR (o script.js liga e desliga) -->
+<div id="avisoServidor" class="aviso-servidor" role="alert" hidden></div>
+
+<div class="app">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>🔥</span>
+            <h2>GásControl</h2>
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="active"
+               data-page="dashboard">
+                ▦ &nbsp; Dashboard
+            </a>
+
+            <a href="#estoque" data-page="estoque">
+                📦 &nbsp; Estoque
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span id="statusTexto">Conectando ao servidor...</span>
+        </div>
+
+    </aside>
+
+    <!-- CONTEUDO PRINCIPAL -->
+    <main class="content">
+
+        <!-- CABECALHO -->
+        <header class="topbar">
+
+            <div>
+                <p class="eyebrow">
+                    PAINEL DE CONTROLE
+                </p>
+
+                <h1>Dashboard - Visão Geral</h1>
+
+                <p>
+                    Acompanhe o desempenho do seu depósito.
+                </p>
+            </div>
+
+            <button id="novaVenda" class="btn-primary">
+                + Nova Venda
+            </button>
+
+        </header>
+
+        <!-- RESUMO DO PERIODO -->
+        <section class="toolbar">
+
+            <div>
+                <strong>Resumo do Período</strong>
+                <p>
+                    Indicadores das vendas registradas
+                </p>
+            </div>
+
+            <select id="filtroPeriodo">
+                <option value="todos">
+                    Todo o período
+                </option>
+                <option value="hoje">
+                    Hoje
+                </option>
+                <option value="7dias">
+                    Últimos 7 dias
+                </option>
+                <option value="30dias">
+                    Últimos 30 dias
+                </option>
+            </select>
+
+        </section>
+
+        <!-- INDICADORES -->
+        <section class="cards">
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Faturamento Bruto</span>
+                    <span class="card-icon">💵</span>
+                </div>
+
+                <h2 id="faturamento">R$ 0,00</h2>
+                <small>Receita do período</small>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Lucro Bruto Estimado</span>
+                    <span class="card-icon">📈</span>
+                </div>
+
+                <h2 id="lucro">R$ 0,00</h2>
+                <small>Antes das despesas e impostos</small>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Vendas Realizadas</span>
+                    <span class="card-icon">🛒</span>
+                </div>
+
+                <h2 id="totalVendas">0</h2>
+                <small>Pedidos registrados no período</small>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Estoque Total</span>
+                    <span class="card-icon">📦</span>
+                </div>
+
+                <h2 id="estoqueTotal">0</h2>
+                <small>Unidades disponíveis</small>
+            </div>
+
+        </section>
+
+        <!-- INDICADORES SECUNDARIOS -->
+        <section class="summary-strip">
+
+            <div class="summary-item">
+                <span>Produtos Vendidos</span>
+                <strong id="produtosVendidos">0</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Ticket Médio</span>
+                <strong id="ticketMedio">R$ 0,00</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Margem Bruta</span>
+                <strong id="margemLucro">0%</strong>
+            </div>
+
+        </section>
+
+        <!-- GRAFICOS -->
+        <section class="charts-grid">
+
+            <div class="panel chart-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Vendas por Produto</h2>
+                        <p>Distribuição das unidades vendidas</p>
+                    </div>
+                </div>
+
+                <div class="donut-layout">
+
+                    <div class="donut-container">
+                        <canvas id="graficoProdutos"></canvas>
+                    </div>
+
+                    <div id="legendaProdutos"
+                         class="chart-legend">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="panel chart-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Faturamento por Dia</h2>
+                        <p>Evolução da receita no período</p>
+                    </div>
+                </div>
+
+                <div class="line-chart-container">
+                    <canvas id="graficoFaturamento"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- VENDAS E ESTOQUE -->
+        <section class="dashboard-grid">
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Últimas Vendas</h2>
+                        <p>Histórico de movimentações</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Produto</th>
+                                <th>Qtd.</th>
+                                <th>Pagamento</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabelaVendas">
+                            <tr>
+                                <td colspan="6">
+                                    Nenhuma venda registrada.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Estoque por Produto</h2>
+                        <p>Disponibilidade atual</p>
+                    </div>
+                </div>
+
+                <div id="listaEstoque"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+<!-- PAGINA DE ESTOQUE -->
+<section id="paginaEstoque" class="pagina-estoque" hidden>
+
+    <div class="estoque-cabecalho">
+        <div>
+            <p class="eyebrow">GESTÃO DE PRODUTOS</p>
+            <h1>Controle de Estoque</h1>
+            <p>Gerencie entradas, saídas e quantidades disponíveis.</p>
+        </div>
+
+        <button type="button"
+                id="voltarDashboard"
+                class="btn-secondary">
+            Voltar ao Dashboard
+        </button>
+    </div>
+
+    <div class="estoque-resumo" id="estoqueResumo"></div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Registrar Movimentação</h2>
+            <p>Adicione ou retire unidades do estoque.</p>
+        </div>
+
+        <form id="formEstoque">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="estoqueProduto">Produto</label>
+                    <!-- opções preenchidas pelo script.js (vêm do banco) -->
+                    <select id="estoqueProduto" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="estoqueTipo">Movimentação</label>
+                    <select id="estoqueTipo" required>
+                        <option value="entrada">Entrada</option>
+                        <option value="saida">Saída</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="estoqueQuantidade">Quantidade</label>
+                    <input id="estoqueQuantidade"
+                           type="number"
+                           min="1"
+                           step="1"
+                           value="1"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="estoqueMotivo">Motivo</label>
+                    <input id="estoqueMotivo"
+                           type="text"
+                           maxlength="120"
+                           placeholder="Ex.: Compra do fornecedor"
+                           required>
+                </div>
+            </div>
+
+            <p id="estoqueMensagem"
+               class="form-message"
+               role="status"></p>
+
+            <button type="submit" class="btn-primary">
+                Salvar Movimentação
+            </button>
+        </form>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+        <div class="panel-header">
+            <h2>Histórico de Movimentações</h2>
+            <p>Entradas e saídas registradas manualmente.</p>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Produto</th>
+                        <th>Tipo</th>
+                        <th>Quantidade</th>
+                        <th>Motivo</th>
+                    </tr>
+                </thead>
+                <tbody id="historicoEstoque"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- JANELA DE NOVA VENDA -->
+
+<div id="modalVenda" class="modal-overlay" hidden>
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Registrar Nova Venda</h2>
+                <p>Preencha os dados do pedido.</p>
+            </div>
+
+            <button id="fecharModal"
+                    class="btn-close"
+                    type="button"
+                    aria-label="Fechar">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="formVenda">
+
+            <div class="form-group">
+                <label for="produto">Produto</label>
+
+                <!-- opções preenchidas pelo script.js (vêm do banco) -->
+                <select id="produto" required></select>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="quantidade">
+                        Quantidade
+                    </label>
+
+                    <input type="number"
+                           id="quantidade"
+                           min="1"
+                           step="1"
+                           value="1"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pagamento">
+                        Pagamento
+                    </label>
+
+                    <select id="pagamento" required>
+                        <option value="Pix">Pix</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="Cartão">Cartão</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="cliente">
+                    Nome do Cliente
+                </label>
+
+                <input type="text"
+                       id="cliente"
+                       maxlength="100"
+                       placeholder="Nome do cliente (opcional)">
+            </div>
+
+            <div class="resumo-venda">
+                <span>Total da Venda</span>
+                <strong id="valorTotal">R$ 0,00</strong>
+            </div>
+
+            <p id="mensagemVenda"
+               class="form-message"
+               role="status"></p>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        id="cancelarVenda"
+                        class="btn-secondary">
+                    Cancelar
+                </button>
+
+                <button type="submit"
+                        class="btn-primary">
+                    Confirmar Venda
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- BIBLIOTECA DOS GRAFICOS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+<!-- LOGICA DO SISTEMA -->
+<script src="script.js"></script>
+
+</body>
+</html>
