@@ -1,0 +1,12 @@
+# Banco de dados local (criado ao rodar)
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
